@@ -22,6 +22,8 @@ jobs:
             exit 1
           fi
       - run: cargo test --workspace --locked
+      # Release tags cannot be moved, so catch packaging errors before anything is published.
+      - run: cargo publish --workspace --dry-run --locked
 
   build:
     needs: test
@@ -68,3 +70,21 @@ jobs:
         with:
           files: dist/*.tar.gz
           fail_on_unmatched_files: true
+
+  # Trusted Publishing: crates.io trusts this repository and this workflow's
+  # filename (Settings > Trusted Publishing on both crates), so renaming the file
+  # breaks publishing. Runs last so `cargo binstall` always finds the archives.
+  publish:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: rust-lang/crates-io-auth-action@v1
+        id: auth
+      - run: cargo publish --workspace --locked
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
