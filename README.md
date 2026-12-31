@@ -189,6 +189,8 @@ scripts/compare_legacy.sh target/debug/dfitsort /path/to/eso/c/sources data/*.fi
 Test fixtures are regenerated with `tests/fixtures/gen.py` (astropy) and
 `tests/fixtures/gen_raw.py` (byte-exact cards); see their headers.
 
+To make a release, see [RELEASING.md](RELEASING.md).
+
 ## Acknowledgements
 
 dfitsort exists because of `dfits` and `fitsort`, written by Nicolas Devillard at
